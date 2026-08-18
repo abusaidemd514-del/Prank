@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surprise Event 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Courier New', monospace; user-select: none; touch-action: none; }
+        body { background: #08080a; color: #fff; height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+
+        /* Step 1: Name Input Screen */
+        #inputScreen {
+            background: #111217; padding: 30px; border-radius: 16px; width: 90%; max-width: 380px;
+            text-align: center; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.8); z-index: 1000;
+        }
+        .input-box {
+            width: 100%; padding: 12px; margin: 20px 0; border-radius: 8px; border: 1px solid #ff0055;
+            background: #000; color: #00ffcc; font-size: 16px; text-align: center; outline: none;
+        }
+        .start-btn {
+            background: linear-gradient(45deg, #ff0055, #ff5500); color: #fff; border: none; padding: 14px 28px;
+            font-size: 16px; font-weight: bold; border-radius: 25px; cursor: pointer; width: 100%;
+        }
+
+        /* Step 2: Extreme Horror Lock Screen */
+        #horrorScreen { display: none; width: 100vw; height: 100vh; background: #000; text-align: center; padding: 20px; position: fixed; top:0; left:0; z-index: 2000; }
+        .shake { animation: hardShake 0.04s infinite; }
+        @keyframes hardShake {
+            0% { transform: translate(5px, 4px) rotate(0deg); }
+            20% { transform: translate(-5px, -4px) rotate(-2deg); }
+            40% { transform: translate(-4px, 5px) rotate(2deg); }
+            60% { transform: translate(5px, -3px) rotate(0deg); }
+            80% { transform: translate(-3px, 4px) rotate(1deg); }
+            100% { transform: translate(4px, -4px) rotate(-1deg); }
+        }
+
+        /* Strobe DJ Flash effect on screen */
+        .strobe-screen { animation: strobe 0.1s infinite; }
+        @keyframes strobe { 0% { background: #000; } 50% { background: #ff0000; } 100% { background: #ffffff; } }
+
+        .target-name { font-size: 26px; color: #ff0055; font-weight: bold; text-transform: uppercase; margin: 15px 0; text-shadow: 0 0 15px #ff0055; }
+        .timer { font-size: 50px; color: #00ffcc; font-weight: bold; margin: 15px 0; }
+        .console { background: rgba(255,0,0,0.15); border: 1px solid #ff0055; padding: 12px; font-size: 12px; color: #ff8888; text-align: left; height: 140px; overflow: hidden; border-radius: 8px; }
+
+        /* Step 3: Flash Message Overlay */
+        #flashPopup {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.95); color: #00ffcc; justify-content: center; align-items: center;
+            flex-direction: column; z-index: 3000; text-align: center; padding: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Input Box Screen -->
+    <div id="inputScreen">
+        <h2 style="color:#ff0055; margin-bottom:10px;">🎁 SPECIAL GIFT CARD</h2>
+        <p style="color:#aaa; font-size:13px;">আপনার গিফটটি আনলক করতে নিজের নাম লিখুন:</p>
+        <input type="text" id="userName" class="input-box" placeholder="আপনার নাম লিখুন..." required>
+        <button class="start-btn" onclick="initiatePrankFlow()">UNLOCK GIFT</button>
+    </div>
+
+    <!-- 2. Extreme Horror Lock Screen -->
+    <div id="horrorScreen">
+        <h1 style="color:#ff0000; font-size:28px;">☠️ SYSTEM TAKE-OVER ☠️</h1>
+        <div class="target-name" id="displayTarget">TARGET: UNKNOWN</div>
+        <p style="color:#aaa; font-size:12px;">DEVICE HARDWARE LOCKED & ENCRYPTED</p>
+        
+        <div class="timer" id="countdown">01:30</div>
+
+        <div class="console" id="logs">
+            [>] Requesting Hardware Control Permission... Granted.<br>
+            [>] Initializing Root Exploit...<br>
+        </div>
+        <p style="color:#ff0055; font-size:11px; margin-top:15px; animation: blink 0.3s infinite;">⚠️ DO NOT PRESS BUTTONS! HARD DRIVE WIPING IN PROGRESS...</p>
+    </div>
+
+    <!-- 3. Final Flash Message Pop-up -->
+    <div id="flashPopup">
+        <h1 style="font-size:45px; color:#ff0055; margin-bottom:15px;">🤪 ভয় পেয়েছেন নাকি?</h1>
+        <p style="font-size:20px; color:#fff; line-height:1.6;" id="finalMsg">চিন্তার কোনো কারণ নেই! ফোন একদম ঠিক আছে। <br>এটি ছোট একটা ফান প্র্যাঙ্ক ছিল! 😂</p>
+    </div>
+
+    <script>
+        let audioCtx;
+        let sirenOsc;
+        let sirenGain;
+        let trackStream;
+        let timeLeft = 90; // 1.5 Minutes
+
+        // Real Police / RAB Car Siren Sound Generator
+        function startPoliceSiren() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                sirenOsc = audioCtx.createOscillator();
+                sirenGain = audioCtx.createGain();
+
+                sirenOsc.type = 'sawtooth';
+                
+                let now = audioCtx.currentTime;
+                sirenOsc.frequency.setValueAtTime(600, now);
+
+                // Sweep Tone Pitch (Woo-Woo Siren Effect)
+                for (let i = 0; i < 120; i++) {
+                    sirenOsc.frequency.exponentialRampToValueAtTime(1400, now + (i * 0.8) + 0.4);
+                    sirenOsc.frequency.exponentialRampToValueAtTime(600, now + (i * 0.8) + 0.8);
+                }
+
+                sirenGain.gain.setValueAtTime(1.0, now); // Full Volume
+
+                sirenOsc.connect(sirenGain);
+                sirenGain.connect(audioCtx.destination);
+                sirenOsc.start();
+            } catch(e){}
+        }
+
+        function stopPoliceSiren() {
+            try {
+                if(sirenOsc) sirenOsc.stop();
+            } catch(e){}
+        }
+
+        // Camera Flashlight Toggle Function
+        async function getFlashlightTrack() {
+            try {
+                let stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                trackStream = stream.getVideoTracks()[0];
+                return true;
+            } catch(e) {
+                return false; // User denied or device has no flash
+            }
+        }
+
+        async function toggleHardwareFlash(status) {
+            try {
+                if(trackStream) {
+                    await trackStream.applyConstraints({ advanced: [{ torch: status }] });
+                }
+            } catch(e) {}
+        }
+
+        async function initiatePrankFlow() {
+            let nameInput = document.getElementById('userName').value.trim();
+            if(!nameInput) { alert("দয়া করে নামটি লিখুন!"); return; }
+
+            // Step 1: First request camera permission for flashlight
+            await getFlashlightTrack();
+
+            // Step 2: Trigger Everything Simultaneously
+            document.getElementById('displayTarget').innerText = "TARGET: " + nameInput;
+            document.getElementById('inputScreen').style.display = 'none';
+
+            let horror = document.getElementById('horrorScreen');
+            horror.style.display = 'block';
+            horror.classList.add('shake', 'strobe-screen');
+
+            // Force Fullscreen
+            let elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen().catch(()=>{});
+
+            // Start Police Siren
+            startPoliceSiren();
+
+            // Hardware Strobe & Vibration Loop
+            let flashToggle = false;
+            let actionInterval = setInterval(() => {
+                if (navigator.vibrate) navigator.vibrate([250, 50, 250, 50, 300]);
+
+                flashToggle = !flashToggle;
+                toggleHardwareFlash(flashToggle);
+            }, 300);
+
+            // Dynamic Terminal Logs
+            let logBox = document.getElementById('logs');
+            let hackSteps = [
+                `[!] Target Name Secured: ${nameInput}`,
+                `[!] Overriding Audio Engine to Maximum...`,
+                `[!] Extracting Gallery Photos & Personal Files...`,
+                `[!] Accessing WhatsApp & Contacts List...`,
+                `[!] Transmitting Data to Encrypted Cloud...`,
+                `[!] Battery Voltage Overload: CPU 98°C!`,
+                `[!] Initiating Factory Reset Sequence...`
+            ];
+            let stepIndex = 0;
+            let logInterval = setInterval(() => {
+                if(stepIndex < hackSteps.length) {
+                    logBox.innerHTML += hackSteps[stepIndex] + "<br>";
+                    logBox.scrollTop = logBox.scrollHeight;
+                    stepIndex++;
+                } else { stepIndex = 0; }
+            }, 1000);
+
+            // Countdown Timer
+            let timerElement = document.getElementById('countdown');
+            let timerInterval = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                timerElement.innerText = (m < 10 ? "0"+m : m) + ":" + (s < 10 ? "0"+s : s);
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    clearInterval(actionInterval);
+                    clearInterval(logInterval);
+
+                    stopPoliceSiren();
+                    toggleHardwareFlash(false);
+
+                    horror.style.display = 'none';
+                    document.getElementById('flashPopup').style.display = 'flex';
+                    document.getElementById('finalMsg').innerHTML = `<b>${nameInput}</b> ভাই, চিন্তার কোনো কারণ নেই! <br>ফোন একদম ঠিক আছে। মজা করছিলাম! 😂`;
+                    
+                    if (navigator.vibrate) navigator.vibrate([400, 100, 400]);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
